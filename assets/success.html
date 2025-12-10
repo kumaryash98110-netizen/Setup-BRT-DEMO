@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Success — BRT Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo-data.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Demo payment successful ✅</h1>
+    <span class="badge">Transaction simulated — portfolio updated</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="card">
+      <h2>Details</h2>
+      <div class="kv">
+        <div>Project</div><div id="pname"></div>
+        <div>Tokens</div><div id="ptokens"></div>
+        <div>Amount</div><div id="pamount"></div>
+        <div>Method</div><div id="pmethod"></div>
+        <div>Txn ID</div><div id="ptxn"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <button class="btn-primary" id="portfolio">View portfolio</button>
+      <button class="btn-accent" id="dashboard">Dashboard</button>
+    </div>
+    <p class="note">This demo flow mirrors a real gateway. No funds were moved.</p>
+  </div>
+</main>
+<footer>© 2025 BRT (Demo). SEBI sandbox application in progress.</footer>
+
+<script>
+  const s = BRT.get();
+  const pid = q('project'); const tokens = Number(q('tokens')); const amount = Number(q('amount')); const method = q('method');
+  const project = s.projects.find(p => p.id === pid);
+  const txnId = `TXN${Date.now()}`;
+
+  document.getElementById('pname').textContent = project?.name || pid;
+  document.getElementById('ptokens').textContent = tokens;
+  document.getElementById('pamount').textContent = `₹${amount.toLocaleString('en-IN')} (demo)`;
+  document.getElementById('pmethod').textContent = (method || '').toUpperCase();
+  document.getElementById('ptxn').textContent = txnId;
+
+  // Update local demo state
+  BRT.addPosition(pid, tokens, amount);
+  BRT.addTxn({ projectId: pid, action: 'Buy', tokens, status: 'Demo Confirmed', amount });
+
+  document.getElementById('portfolio').onclick = () => location.href = 'portfolio.html';
+  document.getElementById('dashboard').onclick = () => location.href = 'dashboard.html';
+</script>
+</body>
+</html>

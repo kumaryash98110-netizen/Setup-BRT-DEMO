@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Payment — BRT Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo-data.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Payment (Demo)</h1>
+    <span class="badge">Simulated Razorpay/Cashfree checkout</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="card">
+      <h2>Order summary</h2>
+      <div class="kv">
+        <div>Project</div><div id="pname"></div>
+        <div>Amount</div><div id="amount"></div>
+        <div>Method</div><div id="method"></div>
+        <div>Tokens</div><div id="tokens"></div>
+      </div>
+    </div>
+
+    <div class="card" id="upiBox">
+      <h2>UPI intent (Demo)</h2>
+      <label>Enter UPI ID
+        <input type="text" id="upi" placeholder="yourid@upi">
+      </label>
+      <div class="grid">
+        <button class="btn-accent" id="success">Simulate success</button>
+        <button class="btn-danger" id="failure">Simulate failure</button>
+      </div>
+      <p class="note">In production, this would trigger a gateway popup or UPI app intent.</p>
+    </div>
+
+    <div class="card" id="cardBox" style="display:none">
+      <h2>Card checkout (Simulated)</h2>
+      <label>Card number
+        <input type="text" placeholder="4111 1111 1111 1111">
+      </label>
+      <div class="grid">
+        <button class="btn-accent" id="successCard">Simulate success</button>
+        <button class="btn-danger" id="failureCard">Simulate failure</button>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>© 2025 BRT (Demo). For investor evaluation only.</footer>
+
+<script>
+  const s = BRT.get();
+  const pid = q('project'); const tokens = Number(q('tokens')); const amount = Number(q('amount')); const method = q('method') || 'upi';
+  const project = s.projects.find(p => p.id === pid);
+
+  document.getElementById('pname').textContent = project?.name || pid;
+  document.getElementById('amount').textContent = `₹${amount.toLocaleString('en-IN')} (demo)`;
+  document.getElementById('method').textContent = method.toUpperCase();
+  document.getElementById('tokens').textContent = tokens;
+
+  if (method === 'upi') { document.getElementById('upiBox').style.display = 'block'; }
+  else if (method === 'card') { document.getElementById('cardBox').style.display = 'block'; }
+  else { document.getElementById('upiBox').style.display = 'block'; }
+
+  const go = (ok) => {
+    const url = (ok ? 'success.html' : 'failure.html') + `?project=${encodeURIComponent(pid)}&tokens=${tokens}&amount=${amount}&method=${method}`;
+    location.href = url;
+  };
+  document.getElementById('success')?.addEventListener('click', () => go(true));
+  document.getElementById('failure')?.addEventListener('click', () => go(false));
+  document.getElementById('successCard')?.addEventListener('click', () => go(true));
+  document.getElementById('failureCard')?.addEventListener('click', () => go(false));
+</script>
+</body>
+</html>

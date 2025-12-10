@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Portfolio — BRT Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo-data.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Your portfolio (Demo)</h1>
+    <span class="badge">Balances and transactions are simulated</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="grid grid-3">
+      <div class="stat">
+        <h3>Total profit/loss</h3>
+        <div id="pnl" class="value">₹0</div>
+        <p class="note">Current demo prices vs average cost.</p>
+      </div>
+      <div class="stat">
+        <h3>Margin balance</h3>
+        <div id="margin" class="value">₹0</div>
+        <p class="note">Available demo credits to invest.</p>
+      </div>
+      <div class="stat">
+        <h3>Total tokens</h3>
+        <div id="totTokens" class="value">0</div>
+        <p class="note">Across all projects.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Holdings</h2>
+      <table class="table">
+        <thead><tr><th>Project</th><th>RERA ID</th><th>Tokens</th><th>Avg cost</th><th>Current price</th><th>P/L</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Transaction history</h2>
+      <table class="table">
+        <thead><tr><th>Date</th><th>Project</th><th>Action</th><th>Tokens</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody id="txrows"></tbody>
+      </table>
+    </div>
+
+    <div class="grid">
+      <button class="btn-primary" onclick="location.href='checkout.html'">Browse projects</button>
+      <button class="btn-accent" onclick="location.href='dashboard.html'">Dashboard</button>
+    </div>
+  </div>
+</main>
+<footer>© 2025 BRT (Demo). SEBI sandbox intent; RERA-registered examples.</footer>
+
+<script>
+  const s = BRT.get();
+
+  const pnl = BRT.profitLoss();
+  const pnlEl = document.getElementById('pnl');
+  pnlEl.textContent = `₹${Math.abs(pnl).toLocaleString('en-IN')}`;
+  pnlEl.classList.add(pnl >= 0 ? 'profit' : 'loss');
+
+  document.getElementById('margin').textContent = `₹${BRT.marginBalance().toLocaleString('en-IN')}`;
+
+  const totalTokens = s.portfolio.reduce((sum, p) => sum + p.tokens, 0);
+  document.getElementById('totTokens').textContent = totalTokens;
+
+  const rows = document.getElementById('rows');
+  s.portfolio.forEach(pos => {
+    const proj = s.projects.find(pr => pr.id === pos.projectId);
+    const perTokenPnL = proj.currentPrice - pos.avgCostPerToken;
+    const rowPnL = perTokenPnL * pos.tokens;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${proj?.name || pos.projectId}</td>
+      <td>${proj?.rera || '-'}</td>
+      <td>${pos.tokens}</td>
+      <td>₹${pos.avgCostPerToken.toLocaleString('en-IN')}</td>
+      <td>₹${proj.currentPrice.toLocaleString('en-IN')}</td>
+      <td style="color:${rowPnL>=0?'#16a34a':'#dc2626'}">₹${rowPnL.toLocaleString('en-IN')}</td>
+    `;
+    rows.appendChild(tr);
+  });
+
+  const txrows = document.getElementById('txrows');
+  s.txns.forEach(t => {
+    const proj = s.projects.find(pr => pr.id === t.projectId);
+    const d = new Date(t.date).toLocaleString('en-IN');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d}</td><td>${proj?.name || t.projectId}</td><td>${t.action}</td><td>${t.tokens}</td><td>₹${(t.amount||0).toLocaleString('en-IN')}</td><td>${t.status}</td>`;
+    txrows.appendChild(tr);
+  });
+</script>
+</body>
+</html>

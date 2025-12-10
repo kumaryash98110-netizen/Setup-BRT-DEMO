@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Payment failed — BRT Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo-data.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Payment failed ❌</h1>
+    <span class="badge">No funds moved — this was a demo attempt</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="card">
+      <h2>Try again</h2>
+      <p class="note">Common demo reasons: invalid UPI ID, cancelled intent, network error (simulated).</p>
+      <div class="grid">
+        <button class="btn-primary" id="retry">Retry payment</button>
+        <button class="btn-accent" id="back">Back to projects</button>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>© 2025 BRT (Demo). For investor evaluation only.</footer>
+
+<script>
+  const pid = q('project'); const tokens = Number(q('tokens')); const amount = Number(q('amount')); const method = q('method');
+  document.getElementById('retry').onclick = () => location.href = `payment.html?project=${encodeURIComponent(pid)}&tokens=${tokens}&amount=${amount}&method=${method}`;
+  document.getElementById('back').onclick = () => location.href = `checkout.html?project=${encodeURIComponent(pid)}`;
+</script>
+</body>
+</html>

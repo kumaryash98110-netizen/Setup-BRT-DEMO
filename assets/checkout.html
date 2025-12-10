@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Checkout — BRT Demo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo-data.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Checkout (Demo)</h1>
+    <span class="badge">No real transactions — SEBI sandbox pending</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="card">
+      <h2>Project details</h2>
+      <div class="kv">
+        <div>Project</div><div id="pname"></div>
+        <div>RERA ID</div><div id="prera"></div>
+        <div>Token price (demo)</div><div id="pprice"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Investment</h2>
+      <div class="grid grid-2">
+        <label>Number of tokens
+          <input type="number" id="tokens" min="1" step="1" value="10">
+        </label>
+        <label>Total (demo)
+          <input type="text" id="total" readonly>
+        </label>
+      </div>
+      <div class="banner">This is a demo environment. Payments are simulated to demonstrate flow.</div>
+      <div class="grid">
+        <label>Payment method
+          <select id="method">
+            <option value="upi">UPI (Recommended)</option>
+            <option value="card">Card (Simulated)</option>
+            <option value="netbanking">Net Banking (Simulated)</option>
+          </select>
+        </label>
+        <button class="btn-primary" id="proceed">Proceed to payment</button>
+      </div>
+      <p class="note">On success, your portfolio will update with demo tokens.</p>
+    </div>
+  </div>
+</main>
+<footer>© 2025 BRT (Demo). RERA-registered examples. No solicitation or sale.</footer>
+
+<script>
+  const s = BRT.get();
+  const pid = q('project') || s.projects[0].id;
+  const project = s.projects.find(p => p.id === pid);
+
+  document.getElementById('pname').textContent = project.name;
+  document.getElementById('prera').textContent = project.rera;
+  document.getElementById('pprice').textContent = `₹${project.tokenPrice} per token (demo)`;
+
+  const tokensEl = document.getElementById('tokens');
+  const totalEl = document.getElementById('total');
+  const updateTotal = () => totalEl.value = `₹${(Number(tokensEl.value) * project.tokenPrice).toLocaleString('en-IN')} (demo)`;
+  tokensEl.addEventListener('input', updateTotal); updateTotal();
+
+  document.getElementById('proceed').onclick = () => {
+    const tokens = Number(tokensEl.value);
+    const method = document.getElementById('method').value;
+    const amount = tokens * project.tokenPrice;
+    const url = `payment.html?project=${encodeURIComponent(pid)}&tokens=${tokens}&amount=${amount}&method=${method}`;
+    location.href = url;
+  };
+</script>
+</body>
+</html>
